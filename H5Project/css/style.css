@@ -1,0 +1,316 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    overflow: auto; /* 允许滚动 */
+    background-color: #000;
+}
+
+.game-container {
+    position: relative;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible; /* 允许内容溢出 */
+}
+
+.background-container {
+    position: relative;
+    width: auto;
+    height: auto;
+    display: block;
+}
+
+#background {
+    width: auto;
+    height: auto;
+    object-fit: none; /* 不进行缩放 */
+    position: relative;
+    display: block;
+    /* 使用原始像素大小 */
+    max-width: none;
+    max-height: none;
+}
+
+.counter {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 10px 15px;
+    border-radius: 20px;
+    font-size: 18px;
+    z-index: 10;
+}
+
+#cats-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: auto; /* 允许容器内的元素可点击 */
+}
+
+.cat {
+    position: absolute;
+    width: auto; /* 让宽度自动调整，保持宽高比 */
+    height: auto; /* 让高度自动调整，保持宽高比 */
+    /* 移除最大宽高限制，由JS控制缩放 */
+    max-width: none;
+    max-height: none;
+    /* 只设置基本的translate，缩放由JS控制 */
+    transform: translate(-50%, -50%);
+    transition: opacity 0.3s ease;
+    opacity: 0;
+    pointer-events: auto; /* 允许猫咪可点击 */
+    cursor: pointer; /* 鼠标悬停时显示指针 */
+    user-select: none; /* 防止选中图片 */
+    -webkit-user-drag: none; /* 防止拖拽图片 */
+    /* 确保猫咪图片在浏览器缩放时保持一致行为 */
+    transform-origin: center;
+    /* 禁用will-change，避免浏览器优化transform为matrix */
+    /* will-change: transform; */
+}
+
+.cat.found {
+    opacity: 1;
+    animation: popIn 0.5s ease-out forwards;
+}
+
+.cat-name {
+    position: absolute;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 16px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.cat-name.show {
+    opacity: 1;
+}
+
+.win-message {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    z-index: 100;
+}
+
+.win-message.show {
+    opacity: 1;
+    pointer-events: auto;
+    background-color: transparent;
+}
+
+.win-content {
+    text-align: center;
+    color: white;
+    background-color: rgba(50, 50, 50, 0.8);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    max-width: 80%;
+    margin: 0 auto;
+    z-index: 101;
+    border: 2px solid gold;
+}
+
+.time-info, .best-time {
+    margin: 10px 0;
+    font-size: 18px;
+}
+
+.time-info span, .best-time span {
+    color: gold;
+    font-weight: bold;
+}
+
+.win-content h2 {
+    font-size: 36px;
+    margin-bottom: 15px;
+    color: gold;
+}
+
+#restart-button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 18px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#restart-button:hover {
+    background-color: #45a049;
+}
+
+#fireworks-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 99;
+    pointer-events: none;
+    background-color: transparent;
+}
+
+/* 调试模式样式 */
+.debug-panel {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 20;
+}
+
+.debug-panel button {
+    padding: 8px 15px;
+    margin-left: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.debug-panel button:hover {
+    background-color: #0056b3;
+}
+
+.debug-mode .cat {
+    opacity: 0.7;
+    pointer-events: auto;
+    cursor: move;
+    border: 2px dashed red;
+    background-color: rgba(255, 0, 0, 0.2);
+    /* 移除固定的transform，允许updateCatPosition函数设置缩放 */
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    /* 注意：transform将由JS动态设置，以保持与游戏模式一致 */
+}
+
+#coordinates-display {
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.hidden {
+    display: none;
+}
+
+/* 动画效果 */
+@keyframes popIn {
+    0% {
+        transform: translate(-50%, -50%);
+        opacity: 0;
+    }
+    100% {
+        transform: translate(-50%, -50%);
+        opacity: 1;
+    }
+}
+
+/* 游戏控制按钮 */
+.game-controls {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+}
+
+#start-game-button {
+    background-color: #4CAF50;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+}
+
+#start-game-button:hover {
+    background-color: #45a049;
+}
+
+#start-game-button.stop {
+    background-color: #f44336;
+}
+
+#start-game-button.stop:hover {
+    background-color: #d32f2f;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .counter {
+        font-size: 16px;
+        top: 10px;
+        left: 10px;
+        padding: 8px 12px;
+    }
+    
+    /* 确保猫咪图片使用JS设置的缩放比例 */
+    .cat {
+        width: auto;
+        height: auto;
+        max-width: none;
+        max-height: none;
+    }
+    
+    .win-content h2 {
+        font-size: 28px;
+    }
+    
+    .win-content p {
+        font-size: 16px;
+    }
+    
+    #restart-button {
+        font-size: 16px;
+        padding: 8px 16px;
+    }
+    
+    .debug-panel button {
+        padding: 6px 12px;
+        font-size: 14px;
+    }
+    
+    #start-game-button {
+        font-size: 14px;
+        padding: 8px 12px;
+    }
+}
